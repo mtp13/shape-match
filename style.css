@@ -42,6 +42,9 @@ body {
 }
 
 .bar {
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -50,7 +53,11 @@ body {
 }
 
 .level {
+  padding: 0.35rem 1.1rem;
   font-size: 1.2rem;
+  background: rgb(255 247 230 / 92%);
+  border-radius: 999px;
+  box-shadow: 0 2px 8px rgb(74 43 20 / 30%);
 }
 
 .buttons {
@@ -68,17 +75,20 @@ body {
   font-size: 1.1rem;
   color: inherit;
   text-decoration: none;
-  background: #ffe8c2;
+  background: rgb(255 247 230 / 92%);
   border: none;
   border-radius: 50%;
+  box-shadow: 0 2px 8px rgb(74 43 20 / 30%);
+  pointer-events: auto;
   cursor: pointer;
 }
 
 canvas {
+  position: fixed;
+  inset: 0;
   display: block;
-  flex: 1;
   width: 100%;
-  min-height: 0;
+  height: 100%;
   touch-action: none;
 }
 
@@ -89,11 +99,18 @@ canvas {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
   gap: 1rem;
-  padding: 1.5rem;
+  padding: 4.5rem 1.5rem 1.5rem;
   text-align: center;
-  background: rgb(255 247 230 / 92%);
+}
+
+.title,
+.play {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.8rem;
 }
 
 .overlay[hidden] {
@@ -101,13 +118,19 @@ canvas {
 }
 
 .overlay h1 {
-  font-size: clamp(2.2rem, 9vw, 4rem);
-  color: #8b5cf6;
-  text-shadow: 3px 3px 0 #fde68a;
+  font-size: clamp(2.2rem, 9vw, 5rem);
+  line-height: 1.1;
+  color: #6d3fd1;
+  -webkit-text-stroke: 0.16em #fffaf0;
+  paint-order: stroke fill;
+  filter: drop-shadow(0 4px 6px rgb(74 43 20 / 35%));
 }
 
 .overlay p {
+  padding: 0.5rem 1.1rem;
   font-size: 1.1rem;
+  background: rgb(255 247 230 / 92%);
+  border-radius: 1.2rem;
 }
 
 .start {
@@ -115,26 +138,62 @@ canvas {
   font: inherit;
   font-size: 2rem;
   color: #fff;
-  background: #f97316;
+  background: #d94f0b;
   border: none;
   border-radius: 999px;
-  box-shadow: 0 6px 0 #c2410c;
+  box-shadow: 0 6px 0 #9a3507;
   cursor: pointer;
 }
 
-.start:active {
+.start:disabled {
+  color: #4a3b2a;
+  background: #ffe8c2;
+  box-shadow: 0 6px 0 #d9b98a;
+  cursor: default;
+}
+
+.start:active:enabled {
   transform: translateY(4px);
-  box-shadow: 0 2px 0 #c2410c;
+  box-shadow: 0 2px 0 #9a3507;
 }
 
 .grownups {
   max-width: 28rem;
   font-size: 0.8rem !important;
-  opacity: 0.75;
 }
 
 button:focus-visible,
 a:focus-visible {
   outline: 3px solid #4a3b2a;
   outline-offset: 2px;
+}
+
+@media (max-height: 500px) {
+  .overlay {
+    padding: 0.7rem 1rem;
+  }
+
+  .title,
+  .play {
+    gap: 0.4rem;
+  }
+
+  .overlay h1 {
+    padding-top: 2.6rem;
+    font-size: 2rem;
+  }
+
+  .overlay p {
+    padding: 0.25rem 0.9rem;
+    font-size: 0.8rem;
+  }
+
+  .start {
+    padding: 0.6rem 2.4rem;
+    font-size: 1.4rem;
+  }
+
+  .grownups {
+    max-width: 46rem;
+  }
 }

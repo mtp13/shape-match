@@ -33,6 +33,13 @@ function pngSize(file) {
   return `${buf.readUInt32BE(16)}x${buf.readUInt32BE(20)}`;
 }
 
+describe("scene", () => {
+  it("loads, with every module and export it imports", async () => {
+    const { createScene } = await import("../scene/scene.js");
+    assert.equal(typeof createScene, "function");
+  });
+});
+
 describe("icons", () => {
   it("declares PNG icon sizes that match the files", () => {
     const icons = [
