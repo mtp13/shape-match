@@ -28,16 +28,24 @@
         <button type="button" id="mute-btn" aria-label="Mute sound">🔊</button>
       </div>
     </header>
-    <canvas id="game">Drag each shape into the outline that matches.</canvas>
-    <div id="overlay" class="overlay">
-      <h1>Shape Match</h1>
-      <p>Drag each shape into its matching outline!</p>
-      <button type="button" id="start-btn" class="start">Play</button>
-      <p class="grownups">
-        For ages 3 to 6. It says each shape and color out loud. Each level adds
-        another shape, and from level 3 the outlines lose their colors.
-      </p>
-    </div>
+    <main>
+      <canvas id="game">Drag each shape into the outline that matches.</canvas>
+      <div id="overlay" class="overlay">
+        <div class="title">
+          <h1>Shape Match</h1>
+          <p id="how-to">Drag each shape into its matching outline!</p>
+        </div>
+        <div class="play">
+          <button type="button" id="start-btn" class="start" disabled>
+            Loading…
+          </button>
+          <p class="grownups">
+            For ages 3 to 6. It says each shape and color out loud. Each level
+            adds another shape, and from level 3 the outlines lose their colors.
+          </p>
+        </div>
+      </div>
+    </main>
     <script src="game.js"></script>
   </body>
 </html>
