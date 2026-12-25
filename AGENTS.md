@@ -52,7 +52,7 @@ opens monthly grouped PRs for the npm dev dependencies and GitHub Actions.
 | `vercel.json`, `.vercelignore`                       | CSP and cache headers, deploy rule, and deploy exclusion list                                                                                            |
 | `tests/vercel.test.js`                               | Guards the branch-deployment rule (only `master` deploys)                                                                                                |
 | `manifest.webmanifest`                               | Home-screen manifest: opens full screen (`display: standalone`)                                                                                          |
-| `tests/site.test.js`                                 | Checks assets, relative paths, the CSP, no inline code, the phone guards, and that `scene/` loads                                                        |
+| `tests/site.test.js`                                 | Checks assets, relative paths, the CSP, no inline code, the manifest, and that `scene/` loads                                                            |
 
 ## How `scene/` works
 
