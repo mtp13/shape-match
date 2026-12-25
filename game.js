@@ -66,7 +66,14 @@ function initGame(createScene) {
   let muted = store.get("shape-match-muted", "0") === "1";
   let talking = store.get("shape-match-voice", "1") === "1";
 
-  function tone(freq, duration = 0.3, type = "sine", volume = 0.15, delay = 0) {
+  function tone(
+    freq,
+    duration = 0.3,
+    type = "sine",
+    volume = 0.15,
+    delay = 0,
+    slideTo = 0,
+  ) {
     if (muted) return;
     try {
       audio ??= new (window.AudioContext || window.webkitAudioContext)();
@@ -76,32 +83,14 @@ function initGame(createScene) {
       const gain = audio.createGain();
       osc.type = type;
       osc.frequency.setValueAtTime(freq, t);
+      if (slideTo)
+        osc.frequency.exponentialRampToValueAtTime(slideTo, t + duration);
       gain.gain.setValueAtTime(0.0001, t);
       gain.gain.exponentialRampToValueAtTime(volume, t + 0.01);
       gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
       osc.connect(gain).connect(audio.destination);
       osc.start(t);
       osc.stop(t + duration);
-    } catch {
-      // no audio
-    }
-  }
-
-  function boing() {
-    if (muted) return;
-    try {
-      audio ??= new (window.AudioContext || window.webkitAudioContext)();
-      const t = audio.currentTime;
-      const osc = audio.createOscillator();
-      const gain = audio.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(300, t);
-      osc.frequency.exponentialRampToValueAtTime(120, t + 0.3);
-      gain.gain.setValueAtTime(0.15, t);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
-      osc.connect(gain).connect(audio.destination);
-      osc.start(t);
-      osc.stop(t + 0.3);
     } catch {
       // no audio
     }
@@ -333,7 +322,7 @@ function initGame(createScene) {
       return Math.hypot(s.x - piece.x, s.y - piece.y) < r * 1.3;
     });
     if (wrong) {
-      boing();
+      tone(300, 0.3, "sine", 0.15, 0, 120);
       say(`Find the ${piece.shape}!`);
     }
     piece.state = "back";
