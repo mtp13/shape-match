@@ -10,13 +10,14 @@ matches. It says the colors and shapes out loud. It is served at
 `https://mike.pullen.dev/shape-match/` by the `mtp13/mike.pullen.dev` hub, which
 proxies `/shape-match/…` to this repo's Vercel project.
 
-Canvas game in `game.js`. Each level adds a shape (up to 8); from level 3 the
-outlines lose their colors. Names are spoken with the browser's speech
-synthesis. Always starts at level 1, since siblings share devices.
+`game.js` holds the rules and `scene/` draws them as a wooden shape sorter in
+real-time 3D. Each level adds a shape (up to 8); from level 3 the outlines lose
+their colors. Names are spoken with the browser's speech synthesis. Always
+starts at level 1, since siblings share devices.
 
-- **Dev dependencies for tooling are allowed, runtime dependencies are not, and
-  there must never be a build step.** The browser loads `game.js` directly as a
-  classic `<script>`.
+- **There must never be a build step.** The browser loads `game.js` directly as
+  a classic `<script>`, and `game.js` imports the ES modules in `scene/`.
+  Runtime libraries are fine when they are self-hosted in `vendor/`.
 - Every asset path is **relative** (`style.css`, `fonts/…`, `favicon.png`) so
   the game works both on its own Vercel domain and under `/shape-match/` on the
   hub. Never use root-absolute paths like `/style.css`.
@@ -39,17 +40,65 @@ opens monthly grouped PRs for the npm dev dependencies and GitHub Actions.
 
 ## Layout
 
-| File                                                 | Purpose                                                                        |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `index.html`                                         | Markup                                                                         |
-| `style.css`                                          | Styles, including the `@font-face` rules                                       |
-| `game.js`                                            | All game logic                                                                 |
-| `fonts/`                                             | Self-hosted Roboto Mono (woff2) and its `OFL.txt` license                      |
-| `favicon.svg`, `favicon.png`, `apple-touch-icon.png` | The game's own icon: SVG, a 48×48 PNG fallback, and an opaque 180×180 iOS icon |
-| `vercel.json`, `.vercelignore`                       | CSP and cache headers, deploy rule, and deploy exclusion list                  |
-| `tests/vercel.test.js`                               | Guards the branch-deployment rule (only `master` deploys)                      |
-| `manifest.webmanifest`                               | Home-screen manifest: opens full screen (`display: standalone`)                |
-| `tests/site.test.js`                                 | Checks assets, relative paths, the CSP, no inline code, and the phone guards   |
+| File                                                 | Purpose                                                                                                                                                  |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `index.html`                                         | Markup                                                                                                                                                   |
+| `style.css`                                          | Styles, including the `@font-face` rules                                                                                                                 |
+| `game.js`                                            | Rules, levels, layout, input, sound and speech                                                                                                           |
+| `scene/`                                             | three.js renderer: `scene.js` (entry), `toy.js`, `motion.js`, `room.js`, `effects.js`, `shapes.js`, `geometry.js`, `textures.js`, `post.js`, `passes.js` |
+| `vendor/`                                            | Self-hosted three.js (one minified ES module) and its MIT license                                                                                        |
+| `fonts/`                                             | Self-hosted Roboto Mono (woff2) and its `OFL.txt` license                                                                                                |
+| `favicon.svg`, `favicon.png`, `apple-touch-icon.png` | The game's own icon: SVG, a 48×48 PNG fallback, and an opaque 180×180 iOS icon                                                                           |
+| `vercel.json`, `.vercelignore`                       | CSP and cache headers, deploy rule, and deploy exclusion list                                                                                            |
+| `tests/vercel.test.js`                               | Guards the branch-deployment rule (only `master` deploys)                                                                                                |
+| `manifest.webmanifest`                               | Home-screen manifest: opens full screen (`display: standalone`)                                                                                          |
+| `tests/site.test.js`                                 | Checks assets, relative paths, the CSP, no inline code, the manifest, and that `scene/` loads                                                            |
+
+## How `scene/` works
+
+`game.js` owns the state and measures everything in CSS pixels. It calls
+`scene.showLevel()` for each level and after a resize, `scene.celebrate()` when
+a level is finished, and `scene.render()` every frame. Dragging waits for
+`scene.isStill()`, so blocks can't be grabbed while the camera or board moves.
+The scene never changes game state.
+
+- **Camera:** in play it looks straight down with a shifted lens
+  (`setViewOffset`), so the top of the board (`z = 0`) matches game pixels
+  exactly and shapes aren't distorted, but the front sides still show. Pressing
+  Play moves it there from the low title view.
+- **Units:** the toy is modelled with a block radius of 1 and scaled by
+  `layout.r`. `toToy()` converts game pixels to toy units at a given height.
+- **Shapes:** `shapes.js` has one outline per shape. The block, its slot and its
+  soft shadow are all built from it, so they always fit. To add a shape, add it
+  there and to `SHAPE_ORDER` in `game.js`.
+- **Motion:** `motion.js` springs each block after its position in `game.js`:
+  lift and tilt while dragged, fall and bounce when dropped, hop when the level
+  is finished.
+- **Telling shapes apart:** never decorate the rug or toys with any of the
+  game's shapes, and keep each paint color true to its spoken name. On levels 1
+  and 2 the slots are painted; from level 3 they are bare wood with a dark edge.
+- **No image files:** wood, rug, window light and the blurred playroom
+  (`room.js`, also used for reflections) are generated at load and rebuilt on
+  `webglcontextrestored`.
+- **Lights:** the sun is one spotlight that projects the window pattern. Keep
+  the number of lights fixed, because three.js recompiles its shaders when it
+  changes.
+- **Shaders:** never give `pow()` a negative base or `smoothstep()` a first edge
+  above the second; both can differ between desktop and Apple GPUs.
+- **Speed:** `watchSpeed()` lowers the resolution on slow devices and puts it
+  back if that didn't help. Confetti and bubbles always draw at least one hidden
+  instance, so their shaders are ready before the first celebration.
+- **Reduced motion:** `prefers-reduced-motion: reduce` turns off the camera
+  move, confetti, bubbles, hops, wiggles and most sparkles.
+
+To update three.js, run this in an empty folder and copy the result over
+`vendor/three.module.min.js` (currently 0.188.0):
+
+```sh
+npm pack three@<version> && tar xzf three-*.tgz
+npx esbuild package/build/three.module.js --bundle --minify --format=esm \
+  --legal-comments=inline --outfile=three.module.min.js
+```
 
 ## Phones and tablets
 
@@ -84,9 +133,9 @@ little hands do by accident. Keep these when you change the game:
 `connect-src 'none'` because the game makes no network requests), `nosniff`,
 `Referrer-Policy` and `Permissions-Policy`. Because of the CSP, never add an
 inline `<script>`, `<style>` or `style=""` attribute (setting `element.style`
-from `game.js` is fine). `/`, `index.html`, `game.js` and `style.css` are sent
-with `Cache-Control: public, max-age=0, must-revalidate` so updates show up
-straight away.
+from `game.js` is fine). `/`, `index.html`, `game.js`, `style.css`, `scene/` and
+`vendor/` are sent with `Cache-Control: public, max-age=0, must-revalidate` so
+updates show up straight away.
 
 Only `master` deploys (`git.deploymentEnabled`: keep `"**": false` and
 `"master": true`), because the Vercel Hobby plan caps deployments at 100/day.
